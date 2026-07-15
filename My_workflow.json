@@ -1,0 +1,1113 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -368,
+        32
+      ],
+      "id": "a66e9f53-b479-4cc0-b640-a24f5bd1d6f7",
+      "name": "Schedule Trigger",
+      "retryOnFail": true
+    },
+    {
+      "parameters": {
+        "url": "https://testnet.binance.vision/api/v3/ticker/24hr",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "symbol",
+              "value": "BTCUSDT"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        304,
+        96
+      ],
+      "id": "9cfa1a45-67bd-42a8-bbbe-f0fdd81621a2",
+      "name": "Get 24h Ticker"
+    },
+    {
+      "parameters": {
+        "url": "https://testnet.binance.vision/api/v3/klines",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "symbol",
+              "value": "BTCUSDT"
+            },
+            {
+              "name": "interval",
+              "value": "5m"
+            },
+            {
+              "name": "limit",
+              "value": "100"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        384,
+        -80
+      ],
+      "id": "165c7c60-b07c-4fb5-9da2-b757e69e6741",
+      "name": "Get Klines",
+      "retryOnFail": true
+    },
+    {
+      "parameters": {
+        "url": "https://testnet.binance.vision/api/v3/depth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "symbol",
+              "value": "BTCUSDT"
+            },
+            {
+              "name": "limit",
+              "value": "20"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        352,
+        288
+      ],
+      "id": "d372535f-cf84-46af-8880-30fa3929001f",
+      "name": "Get Order Book",
+      "retryOnFail": true
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "numberInputs": 3,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        656,
+        0
+      ],
+      "id": "0c4ce541-1f89-4d66-bc99-3c7a7d8cfef6",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $('Get Klines').all();\n\nreturn items.map(item => {\n  const k = item.json;\n  return {\n    json: {\n      symbol: \"BTCUSDT\",\n      interval: \"5m\",\n      open_time: new Date(k[0]).toISOString(),\n      open: parseFloat(k[1]),\n      high: parseFloat(k[2]),\n      low: parseFloat(k[3]),\n      close: parseFloat(k[4]),\n      volume: parseFloat(k[5]),\n    }\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        672,
+        400
+      ],
+      "id": "15b53595-5a5e-4558-b788-c6743df99502",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "market_data",
+          "mode": "list",
+          "cachedResultName": "market_data"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {
+            "id": 0,
+            "open": 0,
+            "high": 0,
+            "low": 0,
+            "close": 0,
+            "volume": 0
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "symbol",
+              "displayName": "symbol",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "interval",
+              "displayName": "interval",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "open_time",
+              "displayName": "open_time",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "open",
+              "displayName": "open",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "high",
+              "displayName": "high",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "low",
+              "displayName": "low",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "close",
+              "displayName": "close",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "volume",
+              "displayName": "volume",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "fetched_at",
+              "displayName": "fetched_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        816,
+        240
+      ],
+      "id": "81b53d7c-8418-4fae-b903-f3098ee6b34c",
+      "name": "Insert rows in a table",
+      "credentials": {
+        "postgres": {
+          "id": "mGa9vQ2ccltPihcg",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "select",
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "market_data",
+          "mode": "list",
+          "cachedResultName": "market_data"
+        },
+        "sort": {
+          "values": [
+            {
+              "column": "open_time",
+              "direction": "DESC"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        960,
+        48
+      ],
+      "id": "ba0df263-ffce-42b9-af81-43c54bb9c282",
+      "name": "Select rows from a table",
+      "credentials": {
+        "postgres": {
+          "id": "mGa9vQ2ccltPihcg",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const rows = items.map(i => i.json).sort((a, b) =>\n  new Date(a.open_time) - new Date(b.open_time));\nconst closes = rows.map(r => parseFloat(r.close));\nconst highsArr = rows.map(r => parseFloat(r.high));\nconst lowsArr = rows.map(r => parseFloat(r.low));\n\nfunction calculateEMA(values, period) {\n  const k = 2 / (period + 1);\n  const seed = values.slice(0, period).reduce((a, b) => a + b, 0) / period;\n  const result = [seed];\n  for (let i = period; i < values.length; i++) {\n    result.push(values[i] * k + result[result.length - 1] * (1 - k));\n  }\n  return result;\n}\n\nfunction calculateRSI(values, period = 14) {\n  let gains = [], losses = [];\n  for (let i = 1; i < values.length; i++) {\n    const diff = values[i] - values[i - 1];\n    gains.push(diff > 0 ? diff : 0);\n    losses.push(diff < 0 ? -diff : 0);\n  }\n  let avgGain = gains.slice(0, period).reduce((a, b) => a + b, 0) / period;\n  let avgLoss = losses.slice(0, period).reduce((a, b) => a + b, 0) / period;\n  const result = [];\n  for (let i = period; i < gains.length; i++) {\n    avgGain = (avgGain * (period - 1) + gains[i]) / period;\n    avgLoss = (avgLoss * (period - 1) + losses[i]) / period;\n    const rs = avgLoss === 0 ? 100 : avgGain / avgLoss;\n    result.push(100 - 100 / (1 + rs));\n  }\n  return result;\n}\n\n// --- Fibonacci retracement (based on last 50 candles swing high/low) ---\nfunction calculateFibonacci(highs, lows, closeLatest) {\n  const lookback = 50;\n  const recentHighs = highs.slice(-lookback);\n  const recentLows = lows.slice(-lookback);\n  const swingHigh = Math.max(...recentHighs);\n  const swingLow = Math.min(...recentLows);\n  const range = swingHigh - swingLow;\n\n  const levels = {\n    \"0\": swingHigh,\n    \"0.236\": swingHigh - range * 0.236,\n    \"0.382\": swingHigh - range * 0.382,\n    \"0.5\": swingHigh - range * 0.5,\n    \"0.618\": swingHigh - range * 0.618,\n    \"0.786\": swingHigh - range * 0.786,\n    \"1\": swingLow,\n  };\n\n  let nearestLevel = null;\n  let nearestDist = Infinity;\n  for (const [level, price] of Object.entries(levels)) {\n    const dist = range === 0 ? Infinity : Math.abs(closeLatest - price) / range;\n    if (dist < nearestDist) {\n      nearestDist = dist;\n      nearestLevel = level;\n    }\n  }\n\n  return {\n    swingHigh,\n    swingLow,\n    levels,\n    nearestLevel,\n    nearestDist,\n    nearFibZone: nearestDist < 0.01, // within 1% of the swing range\n  };\n}\n\n// --- Simple pivot-based structure detection (higher highs/lows, lower highs/lows) ---\nfunction findPivots(values, window = 3) {\n  const pivots = [];\n  for (let i = window; i < values.length - window; i++) {\n    const slice = values.slice(i - window, i + window + 1);\n    if (values[i] === Math.max(...slice)) pivots.push({ i, type: \"high\", val: values[i] });\n    if (values[i] === Math.min(...slice)) pivots.push({ i, type: \"low\", val: values[i] });\n  }\n  return pivots;\n}\n\nfunction detectStructure(closeValues) {\n  const pivots = findPivots(closeValues);\n  const recentHighs = pivots.filter(p => p.type === \"high\").slice(-2);\n  const recentLows = pivots.filter(p => p.type === \"low\").slice(-2);\n\n  let structure = \"NEUTRAL\";\n  if (\n    recentHighs.length === 2 && recentHighs[1].val > recentHighs[0].val &&\n    recentLows.length === 2 && recentLows[1].val > recentLows[0].val\n  ) {\n    structure = \"UPTREND\"; // higher highs + higher lows\n  }\n  if (\n    recentHighs.length === 2 && recentHighs[1].val < recentHighs[0].val &&\n    recentLows.length === 2 && recentLows[1].val < recentLows[0].val\n  ) {\n    structure = \"DOWNTREND\"; // lower highs + lower lows\n  }\n  return structure;\n}\n\nconst emaFast = calculateEMA(closes, 12);\nconst emaSlow = calculateEMA(closes, 26);\nconst rsi = calculateRSI(closes, 14);\n\n// Align MACD line: emaFast and emaSlow start at different indices\nconst offset = emaFast.length - emaSlow.length;\nconst macdLine = emaSlow.map((slowVal, i) => emaFast[i + offset] - slowVal);\nconst signalLine = calculateEMA(macdLine, 9);\nconst macdLatest = macdLine[macdLine.length - 1];\nconst signalLatest = signalLine[signalLine.length - 1];\n\nconst closeLatest = closes[closes.length - 1];\nconst fib = calculateFibonacci(highsArr, lowsArr, closeLatest);\nconst structure = detectStructure(closes);\n\nreturn [{\n  json: {\n    symbol: rows[0].symbol,\n    rsi_latest: rsi[rsi.length - 1],\n    ema_fast_latest: emaFast[emaFast.length - 1],\n    ema_slow_latest: emaSlow[emaSlow.length - 1],\n    macd_latest: {\n      MACD: macdLatest,\n      signal: signalLatest,\n      histogram: macdLatest - signalLatest,\n    },\n    close_latest: closeLatest,\n    fib_levels: fib.levels,\n    fib_nearest_level: fib.nearestLevel,\n    fib_near_zone: fib.nearFibZone,\n    structure: structure,\n  }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1040,
+        288
+      ],
+      "id": "28c95eb4-15bc-41c8-ab02-225aa60c7ca3",
+      "name": "Compute Indicators"
+    },
+    {
+      "parameters": {
+        "jsCode": "const d = items[0].json;\nlet votes = { buy: 0, sell: 0 };\nlet reasons = [];\n\n// Rule 1: RSI oversold/overbought\nif (d.rsi_latest < 30) { votes.buy++; reasons.push(\"RSI oversold (\" + d.rsi_latest.toFixed(1) + \")\"); }\nif (d.rsi_latest > 70) { votes.sell++; reasons.push(\"RSI overbought (\" + d.rsi_latest.toFixed(1) + \")\"); }\n\n// Rule 2: EMA trend direction\nif (d.ema_fast_latest > d.ema_slow_latest) { votes.buy++; reasons.push(\"EMA fast > EMA slow (uptrend)\"); }\nelse { votes.sell++; reasons.push(\"EMA fast < EMA slow (downtrend)\"); }\n\n// Rule 3: MACD momentum\nif (d.macd_latest.MACD > d.macd_latest.signal) { votes.buy++; reasons.push(\"MACD bullish crossover\"); }\nelse { votes.sell++; reasons.push(\"MACD bearish crossover\"); }\n\n// Rule 4: Fibonacci golden zone (0.5 / 0.618 retracement)\nif (d.fib_near_zone && (d.fib_nearest_level === \"0.5\" || d.fib_nearest_level === \"0.618\")) {\n  votes.buy++;\n  reasons.push(\"Price near Fibonacci golden zone (\" + d.fib_nearest_level + \")\");\n}\n\n// Rule 5: Price structure (higher highs/lows vs lower highs/lows)\nif (d.structure === \"UPTREND\") { votes.buy++; reasons.push(\"Structure: higher highs & higher lows\"); }\nif (d.structure === \"DOWNTREND\") { votes.sell++; reasons.push(\"Structure: lower highs & lower lows\"); }\n\n// With 5 possible signals now, require a stronger majority than before\nlet decision = \"HOLD\";\nlet confidence = 0;\nif (votes.buy >= 3) { decision = \"BUY\"; confidence = votes.buy / 5; }\nif (votes.sell >= 3) { decision = \"SELL\"; confidence = votes.sell / 5; }\n\nreturn [{\n  json: {\n    symbol: d.symbol,\n    decision,\n    confidence,\n    votes,\n    reasons,\n    rsi: d.rsi_latest,\n    structure: d.structure,\n    fib_nearest_level: d.fib_nearest_level,\n    close: d.close_latest,\n  }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1200,
+        0
+      ],
+      "id": "5c32e949-fedf-483a-8382-6036670a2b63",
+      "name": "Decision Node"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "bffa38da-8308-4980-ac00-972b44ca05ab",
+              "leftValue": "={{ $json.decision }}",
+              "rightValue": "HOLD",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {
+          "ignoreCase": false
+        }
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1392,
+        352
+      ],
+      "id": "e671d61c-bea5-4617-8cee-4a9a4710869c",
+      "name": "TRADE / HOLD IF FALSE"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT \n  COALESCE(dr.realized_pnl, 0) AS realized_pnl,\n  COALESCE(dr.circuit_breaker_tripped, false) AS circuit_breaker_tripped\nFROM (SELECT 1 AS x) AS dummy\nLEFT JOIN daily_risk dr ON dr.trade_date = CURRENT_DATE;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1552,
+        128
+      ],
+      "id": "0ecd86e2-e622-4629-a16c-1ec0311f9d34",
+      "name": "Get Today's Risk Status",
+      "credentials": {
+        "postgres": {
+          "id": "mGa9vQ2ccltPihcg",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "dd1fdefa-87bc-44a9-b09c-a159f2f4a005",
+              "leftValue": "={{ $json.circuit_breaker_tripped !== true }}",
+              "rightValue": "true",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        2016,
+        336
+      ],
+      "id": "f89f53ae-957e-4243-920b-24358a826e40",
+      "name": "Safe To Trade?"
+    },
+    {
+      "parameters": {
+        "jsCode": "const risk = $('Safe To Trade?').first().json;\nconst bal = items[0].json; // Extract USDT Balance output\n\nconst accountEquity = bal.availableEquity || 1000;\nconst riskPercent = 0.01;\nconst stopLossPercent = 0.02;\n\nconst riskAmount = accountEquity * riskPercent;\nconst positionValue = riskAmount / stopLossPercent;\nconst quantity = positionValue / risk.close;\n\nreturn [{\n  json: {\n    symbol: risk.symbol,\n    decision: risk.decision,\n    close: risk.close,\n    quantity: parseFloat(quantity.toFixed(5)),\n    stop_loss_price: risk.decision === \"BUY\"\n      ? risk.close * (1 - stopLossPercent)\n      : risk.close * (1 + stopLossPercent),\n    take_profit_price: risk.decision === \"BUY\"\n      ? risk.close * (1 + stopLossPercent * 2)\n      : risk.close * (1 - stopLossPercent * 2),\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3248,
+        -32
+      ],
+      "id": "5870e079-ccf3-4ae7-9aba-edf365cff205",
+      "name": "Calculate Position Size"
+    },
+    {
+      "parameters": {
+        "jsCode": "const crypto = require('crypto');\n\nconst keys = $('Binance Testnet Keys').first().json;\nconst apiKey = keys.apiKey;\nconst apiSecret = keys.apiSecret;\nconst baseUrl = \"https://testnet.binance.vision\";\n\nconst timestamp = Date.now();\nconst queryString = `timestamp=${timestamp}`;\nconst signature = crypto.createHmac('sha256', apiSecret).update(queryString).digest('hex');\n\nreturn [{\n  json: {\n    url: `${baseUrl}/api/v3/account?${queryString}&signature=${signature}`,\n    apiKey,\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2480,
+        64
+      ],
+      "id": "a2347805-bf29-4b68-a4fb-10c36991de7a",
+      "name": "Sign Balance Request"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.url }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "=X-MBX-APIKEY",
+              "value": "={{ $json.apiKey }}"
+            },
+            {}
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        2736,
+        -128
+      ],
+      "id": "e76631e8-c884-4484-bfa2-e71c4ee6d83a",
+      "name": "Get Account Balance"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "bdd289b7-8d15-47cf-8a3a-213a5e697335",
+              "name": "apiKey",
+              "value": "NBmhQAq461Kh4iun4zxF4p56zqGzhyaX0ZCigVkoFVlgdVcSnFDhiolpd2a6axcV",
+              "type": "string"
+            },
+            {
+              "id": "700809a8-65f8-4efd-8498-ea3aa890d756",
+              "name": "apiSecret",
+              "value": "VK8tSX99dlPANEQAjU5tvagfIaJESEYCxJD6Ys7kFBC0umDm4fu97PhEhfOM6WCH",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2320,
+        288
+      ],
+      "id": "c3b240e5-f7d7-4a61-ac45-0dd0039bfc2a",
+      "name": "Binance Testnet Keys"
+    },
+    {
+      "parameters": {
+        "jsCode": "const balances = items[0].json.balances;\nconst usdt = balances.find(b => b.asset === \"USDT\");\n\nreturn [{\n  json: {\n    availableEquity: usdt ? parseFloat(usdt.free) : 0,\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3040,
+        -96
+      ],
+      "id": "b98b1807-43f5-4dc8-8b22-6b5fefc1315b",
+      "name": "Extract USDT Balance"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1808,
+        496
+      ],
+      "id": "6d4d76d0-c683-425b-8ff4-cf251813ec03",
+      "name": "Merge Decision + Risk Status"
+    },
+    {
+      "parameters": {
+        "jsCode": "const crypto = require('crypto');\n\nconst keys = $('Binance Testnet Keys').first().json;\nconst d = items[0].json;\n\nconst params = {\n  symbol: d.symbol,\n  side: d.decision,\n  type: \"MARKET\",\n  quantity: d.quantity,\n  timestamp: Date.now(),\n};\n\nconst queryString = Object.entries(params)\n  .map(([k, v]) => `${k}=${encodeURIComponent(v)}`)\n  .join('&');\n\nconst signature = crypto.createHmac('sha256', keys.apiSecret).update(queryString).digest('hex');\n\nreturn [{\n  json: {\n    url: `https://testnet.binance.vision/api/v3/order?${queryString}&signature=${signature}`,\n    apiKey: keys.apiKey,\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3312,
+        224
+      ],
+      "id": "5bff2e00-696f-4df5-8bc1-1c516d9da52e",
+      "name": "Sign Order Request"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.url }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-MBX-APIKEY",
+              "value": "={{ $json.apiKey }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        3520,
+        224
+      ],
+      "id": "780799dd-4cfe-4798-bfb2-30b9491a94bf",
+      "name": "Place Order"
+    },
+    {
+      "parameters": {
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "trades",
+          "mode": "list",
+          "cachedResultName": "trades"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "quantity": "={{ $('Calculate Position Size').item.json.quantity }}",
+            "price": "={{ $json.fills[0].price }}",
+            "order_id": "={{ $json.orderId }}",
+            "stop_loss": "={{ $('Calculate Position Size').item.json.stop_loss_price }}",
+            "take_profit": "={{ $('Calculate Position Size').item.json.take_profit_price }}",
+            "pnl": 0,
+            "symbol": "={{ $('Calculate Position Size').item.json.symbol }}",
+            "side": "={{ $('Calculate Position Size').item.json.decision }}",
+            "status": "={{ $json.status }}",
+            "id": "={{ $json.orderId }}"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "symbol",
+              "displayName": "symbol",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "side",
+              "displayName": "side",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "quantity",
+              "displayName": "quantity",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "price",
+              "displayName": "price",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "order_id",
+              "displayName": "order_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "stop_loss",
+              "displayName": "stop_loss",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "take_profit",
+              "displayName": "take_profit",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "pnl",
+              "displayName": "pnl",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "executed_at",
+              "displayName": "executed_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        3728,
+        224
+      ],
+      "id": "2978bb1f-75b4-4d63-89ce-a46df7e94fd0",
+      "name": "Log Trade",
+      "credentials": {
+        "postgres": {
+          "id": "mGa9vQ2ccltPihcg",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "1447529908",
+        "text": "=SIDE : {{ $json.side }}\nTRADE ID :{{ $json.id }}\nTRADE SIZE :{{ $json.quantity }}\nCURRENCY PAIR :{{ $json.symbol }}\nPRICE :{{ $json.price }}\nORDER ID: {{ $json.order_id }}\nSTATUS : {{ $json.status }}\nSTOP LOSS : {{ $json.stop_loss }}\nTAKE PROFFIT : {{ $json.take_profit }}\nPNL :{{ $json.pnl }}\nORDER EXECUTED AT : {{ $json.executed_at }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        3936,
+        224
+      ],
+      "id": "f0dd1919-976c-443f-af5d-680f6958f9db",
+      "name": "Send a text message",
+      "webhookId": "4f6a1b33-175a-4465-a73e-32349d40952d",
+      "credentials": {
+        "telegramApi": {
+          "id": "UKYhDU9eTnXfwJSi",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://YOUR-PATTERN-SERVICE-URL/analyze",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { \"symbol\": $('Compute Indicators').first().json.symbol, \"interval\": \"5m\", \"candles\": $('Select rows from a table').all().map(i => i.json).sort((a,b) => new Date(a.open_time) - new Date(b.open_time)) } }}",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1040,
+        -160
+      ],
+      "id": "f1a2b3c4-1111-4a2b-9c3d-e5f6a7b8c9d0",
+      "name": "Get Chart Patterns",
+      "retryOnFail": true,
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "numberInputs": 2,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1280,
+        -80
+      ],
+      "id": "a2b3c4d5-2222-4b3c-8d4e-f6a7b8c9d0e1",
+      "name": "Merge Decision + Patterns"
+    },
+    {
+      "parameters": {
+        "jsCode": "const decisionData = items[0].json;\nconst patternData = $('Get Chart Patterns').first().json || {};\n\nlet finalDecision = decisionData.decision;\nlet finalConfidence = decisionData.confidence;\nconst reasons = [...(decisionData.reasons || [])];\n\nconst bias = patternData.pattern_bias || 'NEUTRAL';\nconst bullish = patternData.bullish_patterns || [];\nconst bearish = patternData.bearish_patterns || [];\n\n// Pattern bias acts as a confirmation/veto layer, not a standalone trigger:\n// only strengthens a decision that indicators already made, or downgrades to HOLD on conflict\nif (finalDecision === 'BUY') {\n  if (bias === 'BEARISH') {\n    finalDecision = 'HOLD';\n    reasons.push('Downgraded to HOLD: chart pattern conflicts (bearish: ' + bearish.join(', ') + ')');\n  } else if (bias === 'BULLISH') {\n    finalConfidence = Math.min(1, finalConfidence + 0.15);\n    reasons.push('Confirmed by bullish pattern(s): ' + bullish.join(', '));\n  }\n}\nif (finalDecision === 'SELL') {\n  if (bias === 'BULLISH') {\n    finalDecision = 'HOLD';\n    reasons.push('Downgraded to HOLD: chart pattern conflicts (bullish: ' + bullish.join(', ') + ')');\n  } else if (bias === 'BEARISH') {\n    finalConfidence = Math.min(1, finalConfidence + 0.15);\n    reasons.push('Confirmed by bearish pattern(s): ' + bearish.join(', '));\n  }\n}\n\nreturn [{\n  json: {\n    ...decisionData,\n    decision: finalDecision,\n    confidence: finalConfidence,\n    reasons,\n    pattern_bias: bias,\n    support_resistance: patternData.support_resistance || null,\n  }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1520,
+        -80
+      ],
+      "id": "b3c4d5e6-3333-4c5d-9e6f-a7b8c9d0e1f2",
+      "name": "Apply Pattern Bias"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get Klines",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Get 24h Ticker",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Get Order Book",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Klines": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Order Book": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Get 24h Ticker": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Insert rows in a table",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert rows in a table": {
+      "main": [
+        [
+          {
+            "node": "Select rows from a table",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Select rows from a table": {
+      "main": [
+        [
+          {
+            "node": "Compute Indicators",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compute Indicators": {
+      "main": [
+        [
+          {
+            "node": "Decision Node",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Get Chart Patterns",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Decision Node": {
+      "main": [
+        [
+          {
+            "node": "Merge Decision + Patterns",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "TRADE / HOLD IF FALSE": {
+      "main": [
+        [
+          {
+            "node": "Get Today's Risk Status",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge Decision + Risk Status",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Get Today's Risk Status": {
+      "main": [
+        [
+          {
+            "node": "Merge Decision + Risk Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Safe To Trade?": {
+      "main": [
+        [
+          {
+            "node": "Binance Testnet Keys",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Sign Balance Request": {
+      "main": [
+        [
+          {
+            "node": "Get Account Balance",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Binance Testnet Keys": {
+      "main": [
+        [
+          {
+            "node": "Sign Balance Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Account Balance": {
+      "main": [
+        [
+          {
+            "node": "Extract USDT Balance",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract USDT Balance": {
+      "main": [
+        [
+          {
+            "node": "Calculate Position Size",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge Decision + Risk Status": {
+      "main": [
+        [
+          {
+            "node": "Safe To Trade?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculate Position Size": {
+      "main": [
+        [
+          {
+            "node": "Sign Order Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sign Order Request": {
+      "main": [
+        [
+          {
+            "node": "Place Order",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Place Order": {
+      "main": [
+        [
+          {
+            "node": "Log Trade",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Trade": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Chart Patterns": {
+      "main": [
+        [
+          {
+            "node": "Merge Decision + Patterns",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge Decision + Patterns": {
+      "main": [
+        [
+          {
+            "node": "Apply Pattern Bias",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apply Pattern Bias": {
+      "main": [
+        [
+          {
+            "node": "TRADE / HOLD IF FALSE",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "4991655b-4edb-4e34-9536-90ddbe0f8c2d",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "a6bc51049d9c15bdcbf0f1c05a6fd6e6a34900f85b760eaf02c9898453fe8304"
+  },
+  "nodeGroups": [],
+  "id": "DW6Wa6eGXbZlJYrt",
+  "tags": []
+}
